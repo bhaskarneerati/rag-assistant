@@ -13,6 +13,7 @@ os.environ["ANONYMIZED_TELEMETRY"] = "False"
 from typing import List, Dict, Any
 
 import chromadb
+from chromadb.config import Settings
 import torch
 from langchain_huggingface import HuggingFaceEmbeddings
 from langchain_text_splitters import RecursiveCharacterTextSplitter
@@ -71,7 +72,10 @@ class VectorDB:
             model_kwargs={"device": device},
         )
 
-        self.client = chromadb.PersistentClient(path=self.persist_path)
+        self.client = chromadb.PersistentClient(
+            path=self.persist_path,
+            settings=Settings(anonymized_telemetry=False)
+        )
         self.collection = self.client.get_or_create_collection(
             name=self.collection_name
         )

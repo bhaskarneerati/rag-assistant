@@ -173,4 +173,11 @@ knowledge_base/raw/pdf/*
 .vscode/
 .idea/
 
+# Planning
+improvements_checklist.md
+
+# Data Secrets
+backend/data/users.csv
+backend/data/user_secrets.csv
+
 

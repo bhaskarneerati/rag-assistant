@@ -1,0 +1,9 @@
+email,password_hash,salt,role
+admin@example.com,replace_with_sha256_hash,example_salt,admin
+user@example.com,replace_with_sha256_hash,example_salt,user
+
+# GUIDANCE:
+# 1. This file should contain the user registry.
+# 2. 'password_hash' is SHA-256(password + salt).
+# 3. Roles should be 'admin' or 'user'.
+# 4. NEVER commit the actual users.csv to version control.

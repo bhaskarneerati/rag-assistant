@@ -1,13 +1,51 @@
 :root {
   --rag-primary: #6366f1;
   --rag-primary-hover: #4f46e5;
-  --rag-bg-dark: #0f172a;
-  --rag-bg-light: #f8fafc;
+  --rag-bg-dark: #f1f5f9;
+  /* Soft light gray for inputs in light mode */
+  --rag-bg-light: #ffffff;
   --rag-text-main: #1e293b;
   --rag-text-muted: #64748b;
-  --rag-glass-bg: rgba(255, 255, 255, 0.9);
-  --rag-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1), 0 8px 10px -6px rgba(0, 0, 0, 0.1);
+  --rag-glass-bg: rgba(255, 255, 255, 0.95);
+  --rag-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.05), 0 8px 10px -6px rgba(0, 0, 0, 0.05);
   --rag-shadow-lg: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 8px 10px -6px rgba(0, 0, 0, 0.1);
+  --rag-border: rgba(0, 0, 0, 0.08);
+  --rag-msg-assistant: #f1f5f9;
+  --rag-msg-user: var(--rag-primary);
+  --rag-header-bg: #6366f1;
+  /* Use primary color for header in light mode for better look */
+  --rag-scrollbar: rgba(0, 0, 0, 0.1);
+}
+
+/* Dark Theme Overrides */
+[data-theme="dark"],
+body.dark-mode,
+body.dark,
+.dark-theme {
+  --rag-bg-dark: #0f172a;
+  --rag-bg-light: #1e293b;
+  --rag-text-main: #f8fafc;
+  --rag-text-muted: #94a3b8;
+  --rag-glass-bg: rgba(30, 41, 59, 0.98);
+  --rag-border: rgba(255, 255, 255, 0.1);
+  --rag-msg-assistant: #334155;
+  --rag-header-bg: #020617;
+  --rag-scrollbar: rgba(255, 255, 255, 0.1);
+}
+
+/* System Preference Fallback (if no explicit theme set) */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) body:not(.light-mode):not(.light-theme) {
+    --rag-bg-dark: #0f172a;
+    --rag-bg-light: #1e293b;
+    --rag-text-main: #f8fafc;
+    --rag-text-muted: #94a3b8;
+    --rag-glass-bg: rgba(30, 41, 59, 0.95);
+    --rag-border: rgba(255, 255, 255, 0.1);
+    --rag-msg-assistant: #334155;
+    --rag-header-bg: #020617;
+    --rag-scrollbar: rgba(255, 255, 255, 0.1);
+  }
 }
 
 #rag-widget-button {
@@ -51,9 +89,10 @@
   background: var(--rag-glass-bg);
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
-  border: 1px solid rgba(255, 255, 255, 0.3);
+  border: 1px solid var(--rag-border);
   border-radius: 20px;
   box-shadow: var(--rag-shadow-lg);
+  color: var(--rag-text-main);
   display: flex;
   flex-direction: column;
   z-index: 9999;
@@ -71,7 +110,7 @@
 
 .rag-header {
   padding: 20px;
-  background: var(--rag-bg-dark);
+  background: var(--rag-header-bg);
   color: white;
   display: flex;
   justify-content: space-between;
@@ -139,7 +178,7 @@
 }
 
 #rag-messages::-webkit-scrollbar-thumb {
-  background: rgba(0, 0, 0, 0.1);
+  background: var(--rag-scrollbar);
   border-radius: 10px;
 }
 
@@ -205,7 +244,7 @@
 
 .rag-message.assistant {
   align-self: flex-start;
-  background: white;
+  background: var(--rag-msg-assistant);
   color: var(--rag-text-main);
   border-bottom-left-radius: 4px;
   box-shadow: 0 2px 5px rgba(0, 0, 0, 0.05);
@@ -213,8 +252,8 @@
 
 .rag-input-container {
   padding: 16px 20px;
-  background: white;
-  border-top: 1px solid #f1f5f9;
+  background: var(--rag-bg-light);
+  border-top: 1px solid var(--rag-border);
   display: flex;
   gap: 10px;
   align-items: center;
@@ -222,8 +261,10 @@
 
 #rag-input {
   flex: 1;
-  border: 1px solid #e2e8f0;
+  background: var(--rag-bg-dark);
+  border: 1px solid var(--rag-border);
   padding: 10px 14px;
+  color: var(--rag-text-main);
   border-radius: 12px;
   outline: none;
   font-size: 14px;
@@ -273,8 +314,13 @@
 }
 
 .rag-message code {
-  background: rgba(0, 0, 0, 0.05);
+  background: rgba(0, 0, 0, 0.1);
+  color: var(--rag-text-main);
   padding: 2px 4px;
   border-radius: 4px;
   font-family: monospace;
+}
+
+[data-theme="dark"] .rag-message code {
+  background: rgba(255, 255, 255, 0.1);
 }

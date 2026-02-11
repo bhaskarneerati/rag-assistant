@@ -4,45 +4,671 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>RAG Assistant - Admin</title>
+    <title>RAG Assistant</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="theme-toggle.css">
+    <script src="theme-toggle.js"></script>
     <style>
-        body {
+        :root {
+            --primary: #6366f1;
+            --primary-dark: #4f46e5;
+            --admin-accent: #0ea5e9;
+            --user-accent: #10b981;
+            --bg-gradient: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+            --glass-bg: rgba(255, 255, 255, 0.05);
+            --glass-border: rgba(255, 255, 255, 0.1);
+            --text-main: #f8fafc;
+            --text-dim: #94a3b8;
+        }
+
+        [data-theme="light"] {
+            --bg-gradient: linear-gradient(135deg, #f0f9ff 0%, #e0f2fe 100%);
+            --glass-bg: #ffffff;
+            --glass-border: #e2e8f0;
+            --text-main: #0f172a;
+            --text-dim: #475569;
+        }
+
+        * {
             margin: 0;
             padding: 0;
-            font-family: sans-serif;
+            box-sizing: border-box;
+            font-family: 'Outfit', sans-serif;
+        }
+
+        body {
+            background: var(--bg-gradient);
+            color: var(--text-main);
+            min-height: 100vh;
             display: flex;
             align-items: center;
             justify-content: center;
-            height: 100vh;
-            background: #f0f2f5;
+            overflow: hidden;
+            position: relative;
         }
 
-        .card {
-            background: white;
-            padding: 2rem;
-            border-radius: 1rem;
-            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        /* Animated Background Elements */
+        .bg-blob {
+            position: absolute;
+            width: 500px;
+            height: 500px;
+            background: radial-gradient(circle, rgba(99, 102, 241, 0.15) 0%, transparent 70%);
+            border-radius: 50%;
+            filter: blur(80px);
+            z-index: 0;
+            animation: move 20s infinite alternate;
+        }
+
+        .bg-blob-2 {
+            top: -100px;
+            right: -100px;
+            background: radial-gradient(circle, rgba(14, 165, 233, 0.15) 0%, transparent 70%);
+        }
+
+        .bg-blob-3 {
+            bottom: -100px;
+            left: -100px;
+            background: radial-gradient(circle, rgba(16, 185, 129, 0.1) 0%, transparent 70%);
+        }
+
+        @keyframes move {
+            from {
+                transform: translate(0, 0);
+            }
+
+            to {
+                transform: translate(100px, 100px);
+            }
+        }
+
+        .portal-container {
+            position: relative;
+            z-index: 10;
+            width: 100%;
+            max-width: 480px;
+            padding: 20px;
+        }
+
+        .main-card {
+            background: var(--glass-bg);
+            backdrop-filter: blur(20px);
+            border: 1px solid var(--glass-border);
+            border-radius: 24px;
+            padding: 40px;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+            transition: all 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 32px;
+        }
+
+        .logo {
+            width: 64px;
+            height: 64px;
+            background: var(--primary);
+            border-radius: 16px;
+            margin: 0 auto 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 10px 15px -3px rgba(99, 102, 241, 0.4);
+        }
+
+        .logo svg {
+            width: 32px;
+            height: 32px;
+            fill: white;
+        }
+
+        h1 {
+            font-size: 28px;
+            font-weight: 700;
+            margin-bottom: 8px;
+            background: linear-gradient(to right, var(--text-main), var(--text-dim));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .subtitle {
+            color: var(--text-dim);
+            font-size: 15px;
+        }
+
+        /* Mode Switcher */
+        .mode-switcher {
+            display: flex;
+            background: rgba(0, 0, 0, 0.2);
+            padding: 6px;
+            border-radius: 12px;
+            margin-bottom: 32px;
+            position: relative;
+        }
+
+        .mode-btn {
+            flex: 1;
+            padding: 12px;
+            border: none;
+            background: transparent;
+            color: var(--text-dim);
+            font-weight: 600;
+            cursor: pointer;
+            z-index: 2;
+            transition: color 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .mode-btn.active {
+            color: white;
+        }
+
+        .indicator {
+            position: absolute;
+            top: 6px;
+            left: 6px;
+            bottom: 6px;
+            width: calc(50% - 6px);
+            background: var(--primary);
+            border-radius: 8px;
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            z-index: 1;
+        }
+
+        .mode-btn[data-mode="admin"].active~.indicator {
+            transform: translateX(100%);
+        }
+
+        /* Form Styling */
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .input-box {
+            position: relative;
+        }
+
+        input {
+            width: 100%;
+            background: var(--bg-color, #f1f5f9);
+            border: 1px solid var(--glass-border);
+            padding: 14px 16px;
+            border-radius: 12px;
+            color: var(--text-main);
+            font-size: 15px;
+            outline: none;
+            transition: all 0.3s;
+        }
+
+        input:focus {
+            border-color: var(--primary);
+            background: rgba(0, 0, 0, 0.3);
+            box-shadow: 0 0 0 4px rgba(99, 102, 241, 0.1);
+        }
+
+        .submit-btn {
+            width: 100%;
+            padding: 14px;
+            border: none;
+            border-radius: 12px;
+            background: var(--primary);
+            color: white;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            margin-top: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        .submit-btn:hover {
+            background: var(--primary-dark);
+            transform: translateY(-2px);
+            box-shadow: 0 10px 15px -3px rgba(99, 102, 241, 0.3);
+        }
+
+        .submit-btn:active {
+            transform: translateY(0);
+        }
+
+        .toggle-link {
+            text-align: center;
+            margin-top: 20px;
+            font-size: 14px;
+            color: var(--text-dim);
+        }
+
+        .toggle-link a {
+            color: var(--primary);
+            text-decoration: none;
+            font-weight: 600;
+            margin-left: 5px;
+            cursor: pointer;
+        }
+
+        .toggle-link a:hover {
+            text-decoration: underline;
+        }
+
+        #registerView {
+            display: none;
+        }
+
+        /* Portal View (Post-Login) */
+        .portal-view {
+            display: none;
             text-align: center;
         }
 
-        a {
-            display: inline-block;
-            margin-top: 1rem;
-            padding: 0.75rem 1.5rem;
-            background: #6366f1;
-            color: white;
+        .welcome-title {
+            font-size: 24px;
+            margin-bottom: 32px;
+        }
+
+        .choice-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 20px;
+        }
+
+        .choice-card {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid var(--glass-border);
+            padding: 24px;
+            border-radius: 20px;
+            cursor: pointer;
+            transition: all 0.3s;
             text-decoration: none;
-            border-radius: 0.5rem;
+            color: inherit;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .choice-card:hover {
+            background: rgba(255, 255, 255, 0.08);
+            border-color: var(--primary);
+            transform: translateY(-5px);
+        }
+
+        .choice-icon {
+            width: 48px;
+            height: 48px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .user-card .choice-icon {
+            background: rgba(16, 185, 129, 0.2);
+            color: #10b981;
+        }
+
+        .admin-card .choice-icon {
+            background: rgba(14, 165, 233, 0.2);
+            color: #0ea5e9;
+        }
+
+        .choice-card h3 {
+            font-size: 18px;
+            margin-bottom: 4px;
+        }
+
+        .choice-card p {
+            font-size: 14px;
+            color: var(--text-dim);
+        }
+
+        /* Status Messages */
+        #status {
+            text-align: center;
+            margin-top: 16px;
+            font-size: 14px;
+            min-height: 20px;
+        }
+
+        .error {
+            color: #f43f5e;
+        }
+
+        .success {
+            color: #10b981;
+        }
+
+        /* Loader */
+        .loader {
+            width: 20px;
+            height: 20px;
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            border-top-color: white;
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+            display: none;
+        }
+
+        @keyframes spin {
+            to {
+                transform: rotate(360deg);
+            }
+        }
+
+        .loading .loader {
+            display: block;
+        }
+
+        .loading .btn-text {
+            display: none;
+        }
+
+        /* Protocol Warning */
+        #protocolWarning {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            background: #f43f5e;
+            color: white;
+            padding: 12px;
+            text-align: center;
+            z-index: 9999;
+            font-weight: 600;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+        }
+
+        #protocolWarning a {
+            color: white;
+            text-decoration: underline;
+            margin-left: 10px;
         }
     </style>
 </head>
 
 <body>
-    <div class="card">
-        <h1>RAG Assistant Admin</h1>
-        <p>Access the dashboard to test the chatbot and view logs.</p>
-        <a href="dashboard/index.html">Open Dashboard</a>
+    <div id="protocolWarning">
+        ⚠️ Warning: You are opening this via <b>file://</b>. Login will NOT work.
+        Please turn on the server and user <a href="http://localhost:8000">rag assistent</a>.
     </div>
+    <div class="bg-blob"></div>
+    <div class="bg-blob bg-blob-2"></div>
+    <div class="bg-blob bg-blob-3"></div>
+
+    <div class="portal-container">
+        <div class="main-card" id="mainCard">
+            <!-- Header -->
+            <div class="header">
+                <div class="logo">
+                    <svg viewBox="0 0 24 24">
+                        <path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"></path>
+                    </svg>
+                </div>
+                <h1 id="pageTitle">RAG Assistant</h1>
+                <p class="subtitle" id="pageSubtitle">Unified Demo Experience for both Users & Admins</p>
+            </div>
+
+            <!-- Login View -->
+            <div id="loginView">
+                <div class="mode-switcher">
+                    <button class="mode-btn active" data-mode="user">
+                        User
+                    </button>
+                    <button class="mode-btn" data-mode="admin">
+                        Admin
+                    </button>
+                    <div class="indicator"></div>
+                </div>
+
+                <form id="loginForm">
+                    <div class="form-group">
+                        <input type="email" id="email" placeholder="Email address" required>
+                    </div>
+                    <div class="form-group">
+                        <input type="password" id="password" placeholder="Password" required>
+                    </div>
+                    <button type="submit" class="submit-btn" id="submitBtn">
+                        <span class="btn-text">Log In</span>
+                        <div class="loader"></div>
+                    </button>
+                </form>
+                <div class="toggle-link">
+                    Don't have an account? <a id="showRegister">Register</a>
+                </div>
+                <div id="status"></div>
+            </div>
+
+            <!-- Register View -->
+            <div id="registerView">
+                <form id="registerForm">
+                    <div class="form-group">
+                        <input type="email" id="regEmail" placeholder="Email address" required>
+                    </div>
+                    <div class="form-group">
+                        <input type="password" id="regPassword" placeholder="Password" required>
+                    </div>
+                    <div class="form-group">
+                        <input type="password" id="regConfirmPassword" placeholder="Confirm Password" required>
+                    </div>
+                    <button type="submit" class="submit-btn" id="regSubmitBtn">
+                        <span class="btn-text">Create Account</span>
+                        <div class="loader"></div>
+                    </button>
+                </form>
+                <div class="toggle-link">
+                    Already have an account? <a id="showLogin">Log In</a>
+                </div>
+                <div id="regStatus"></div>
+            </div>
+
+            <!-- Portal View -->
+            <div id="portalView" class="portal-view">
+                <div class="welcome-title">
+                    Welcome back, <span id="userName">User</span>!
+                </div>
+                <div class="choice-grid">
+                    <a href="demo/index.html" class="choice-card user-card">
+                        <div class="choice-icon">
+                            <svg width="24" height="24" fill="none" stroke="currentColor" stroke-width="2"
+                                viewBox="0 0 24 24">
+                                <path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2v10z"></path>
+                            </svg>
+                        </div>
+                        <div>
+                            <h3>Chat with Agent</h3>
+                            <p>Ask questions and get answers</p>
+                        </div>
+                    </a>
+
+                    <a href="dashboard/index.html" class="choice-card admin-card" id="adminCardLink"
+                        style="display: none;">
+                        <div class="choice-icon">
+                            <svg width="24" height="24" fill="none" stroke="currentColor" stroke-width="2"
+                                viewBox="0 0 24 24">
+                                <path
+                                    d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z">
+                                </path>
+                            </svg>
+                        </div>
+                        <div>
+                            <h3>Analyze Bot</h3>
+                            <p>View logs and manage insights</p>
+                        </div>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const loginForm = document.getElementById('loginForm');
+        const loginView = document.getElementById('loginView');
+        const registerView = document.getElementById('registerView');
+        const registerForm = document.getElementById('registerForm');
+        const statusEl = document.getElementById('status');
+        const regStatusEl = document.getElementById('regStatus');
+        const submitBtn = document.getElementById('submitBtn');
+        const regSubmitBtn = document.getElementById('regSubmitBtn');
+        const modeBtns = document.querySelectorAll('.mode-btn');
+        const showRegisterLink = document.getElementById('showRegister');
+        const showLoginLink = document.getElementById('showLogin');
+        const pageTitle = document.getElementById('pageTitle');
+        const pageSubtitle = document.getElementById('pageSubtitle');
+
+        let currentRole = 'user';
+
+        // Toggle between Login and Register
+        showRegisterLink.addEventListener('click', () => {
+            loginView.style.display = 'none';
+            registerView.style.display = 'block';
+            pageTitle.textContent = 'Create Account';
+            pageSubtitle.textContent = 'Join the RAG Assistant';
+        });
+
+        showLoginLink.addEventListener('click', () => {
+            registerView.style.display = 'none';
+            loginView.style.display = 'block';
+            pageTitle.textContent = 'RAG Assistant';
+            pageSubtitle.textContent = 'Unified Demo Experience';
+        });
+
+        // Handle Mode Switch (Login only)
+        modeBtns.forEach(btn => {
+            btn.addEventListener('click', () => {
+                modeBtns.forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+                currentRole = btn.dataset.mode;
+                statusEl.textContent = '';
+                statusEl.className = '';
+            });
+        });
+
+        // Handle Login
+        loginForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+
+            const email = document.getElementById('email').value;
+            const password = document.getElementById('password').value;
+
+            submitBtn.classList.add('loading');
+            submitBtn.disabled = true;
+            statusEl.textContent = '';
+
+            try {
+                const response = await fetch('/auth/login', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ email, password })
+                });
+
+                const data = await response.json();
+
+                if (response.ok) {
+                    // Check if role matches selected mode
+                    if (data.user.role !== currentRole) {
+                        throw new Error(`Unauthorized. This account is registered as a ${data.user.role.toUpperCase()}. Please switch the mode above.`);
+                    }
+
+                    statusEl.textContent = 'Login successful! Redirecting...';
+                    statusEl.className = 'success';
+
+                    // Save session data
+                    localStorage.setItem('access_token', data.access_token);
+                    localStorage.setItem('user', JSON.stringify(data.user));
+
+                    // Route based on role
+                    setTimeout(() => {
+                        if (data.user.role === 'admin') {
+                            window.location.href = 'dashboard/index.html';
+                        } else {
+                            window.location.href = 'demo/index.html';
+                        }
+                    }, 800);
+                } else {
+                    throw new Error(data.detail || 'Login failed');
+                }
+            } catch (err) {
+                statusEl.textContent = err.message;
+                statusEl.className = 'error';
+            } finally {
+                submitBtn.classList.remove('loading');
+                submitBtn.disabled = false;
+            }
+        });
+
+        // Handle Registration
+        registerForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+
+            const email = document.getElementById('regEmail').value;
+            const password = document.getElementById('regPassword').value;
+            const confirmPassword = document.getElementById('regConfirmPassword').value;
+
+            if (password !== confirmPassword) {
+                regStatusEl.textContent = 'Passwords do not match';
+                regStatusEl.className = 'error';
+                return;
+            }
+
+            regSubmitBtn.classList.add('loading');
+            regSubmitBtn.disabled = true;
+            regStatusEl.textContent = '';
+
+            try {
+                const response = await fetch('/auth/register', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        email,
+                        password,
+                        role: 'user' // Default to user on registration
+                    })
+                });
+
+                const data = await response.json();
+
+                if (response.ok) {
+                    regStatusEl.textContent = 'Registration successful! You can now log in.';
+                    regStatusEl.className = 'success';
+                    registerForm.reset();
+
+                    // Switch to login after 2 seconds
+                    setTimeout(() => {
+                        showLoginLink.click();
+                        document.getElementById('email').value = email;
+                    }, 2000);
+                } else {
+                    throw new Error(data.detail || 'Registration failed');
+                }
+            } catch (err) {
+                regStatusEl.textContent = err.message;
+                regStatusEl.className = 'error';
+            } finally {
+                regSubmitBtn.classList.remove('loading');
+                regSubmitBtn.disabled = false;
+            }
+        });
+
+        // Auto-login check (optional)
+        const savedUser = localStorage.getItem('user');
+        if (savedUser) {
+            // we could verify token here, but for demo we just show login
+            // localStorage.removeItem('user');
+        }
+
+        // Protocol Check
+        if (window.location.protocol === 'file:') {
+            document.getElementById('protocolWarning').style.display = 'block';
+        }
+    </script>
 </body>
 
 </html>

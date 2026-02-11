@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Material Login | RAG Assistant</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="../theme-toggle.css">
+    <script src="../theme-toggle.js"></script>
+</head>
+
+<body>
+    <div class="login-container">
+        <div class="login-card">
+            <div class="login-header">
+                <div class="material-logo">
+                    <div class="logo-layers">
+                        <div class="layer layer-1"></div>
+                        <div class="layer layer-2"></div>
+                        <div class="layer layer-3"></div>
+                    </div>
+                </div>
+                <h2 id="formTitle">Sign in</h2>
+                <p id="formSubtitle">to continue to your account</p>
+
+                <div class="role-selector" id="roleSelector">
+                    <button type="button" class="role-tab active" data-role="user">
+                        <span class="role-icon user-icon"></span>
+                        User
+                        <div class="tab-ripple"></div>
+                    </button>
+                    <button type="button" class="role-tab" data-role="admin">
+                        <span class="role-icon admin-icon"></span>
+                        Admin
+                        <div class="tab-ripple"></div>
+                    </button>
+                    <div class="tab-indicator"></div>
+                </div>
+            </div>
+
+            <form class="login-form" id="loginForm" novalidate>
+                <div class="form-group" id="emailGroup">
+                    <div class="input-wrapper">
+                        <input type="email" id="email" name="email" required autocomplete="email">
+                        <label for="email">Email</label>
+                        <div class="input-line"></div>
+                        <div class="ripple-container"></div>
+                    </div>
+                    <span class="error-message" id="emailError"></span>
+                </div>
+
+                <div class="form-group" id="passwordGroup">
+                    <div class="input-wrapper password-wrapper">
+                        <input type="password" id="password" name="password" required autocomplete="current-password">
+                        <label for="password">Password</label>
+                        <div class="input-line"></div>
+                        <button type="button" class="password-toggle" id="passwordToggle"
+                            aria-label="Toggle password visibility">
+                            <div class="toggle-ripple"></div>
+                            <span class="toggle-icon"></span>
+                        </button>
+                        <div class="ripple-container"></div>
+                    </div>
+                    <span class="error-message" id="passwordError"></span>
+                </div>
+
+                <div class="form-group" id="confirmPasswordGroup" style="display: none;">
+                    <div class="input-wrapper password-wrapper">
+                        <input type="password" id="confirmPassword" name="confirmPassword" autocomplete="new-password">
+                        <label for="confirmPassword">Confirm Password</label>
+                        <div class="input-line"></div>
+                        <div class="ripple-container"></div>
+                    </div>
+                    <span class="error-message" id="confirmPasswordError"></span>
+                </div>
+
+                <div class="form-options" id="formOptions">
+                    <div class="checkbox-wrapper">
+                        <input type="checkbox" id="remember" name="remember">
+                        <label for="remember" class="checkbox-label">
+                            <div class="checkbox-material">
+                                <div class="checkbox-ripple"></div>
+                                <svg class="checkbox-icon" viewBox="0 0 24 24">
+                                    <path class="checkbox-path" d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z" />
+                                </svg>
+                            </div>
+                            Keep me signed in
+                        </label>
+                    </div>
+                    <a href="#" class="forgot-password" id="forgotPasswordLink">Forgot password?</a>
+                </div>
+
+                <button type="submit" class="login-btn material-btn" id="submitBtn">
+                    <div class="btn-ripple"></div>
+                    <span class="btn-text" id="submitBtnText">SIGN IN</span>
+                    <div class="btn-loader">
+                        <svg class="loader-circle" viewBox="0 0 50 50">
+                            <circle class="loader-path" cx="25" cy="25" r="12" fill="none" stroke="currentColor"
+                                stroke-width="3" />
+                        </svg>
+                    </div>
+                </button>
+            </form>
+
+            <div class="signup-link" id="authSwitchContainer">
+                <p id="authSwitchText">Don't have an account? <a href="#" class="create-account"
+                        id="authSwitchLink">Create account</a></p>
+            </div>
+
+            <div class="success-message" id="successMessage">
+                <div class="success-elevation">
+                    <div class="success-icon">
+                        <svg viewBox="0 0 24 24">
+                            <path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z" />
+                        </svg>
+                    </div>
+                    <h3 id="successTitle">Welcome back!</h3>
+                    <p id="successSubtitle">Signing you in...</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="../../shared/js/form-utils.js"></script>
+    <script src="script.js"></script>
+</body>
+
+</html>
